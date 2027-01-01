@@ -1,117 +1,304 @@
 # Drishti
 
-Crowdsourced road hazard detection: a Flutter app spots impacts with the accelerometer,
-tags them with GPS, and a FastAPI service clusters and scores them.
+<p align="center">
+  <img src="docs/images/drishti-banner.png" alt="Drishti - Smartphone-Based Road Hazard Detection" width="100%">
+</p>
 
-## Backend
+<h3 align="center">Smartphone-Based Road Hazard Detection System</h3>
 
-    cd backend
-    python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
-    pip install -r requirements-dev.txt
-    python -m pytest tests
-    uvicorn main:app --reload                         # add --host 0.0.0.0 for a real phone
+<p align="center">
+  A crowdsourced approach to identifying, locating and reporting road hazards using smartphone sensors and GPS.
+</p>
 
-| Variable | Default | Purpose |
+<p align="center">
+  <img src="https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white" alt="Flutter">
+  <img src="https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white" alt="Dart">
+  <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
+</p>
+
+---
+
+## Overview
+
+Drishti is a smartphone-based road hazard detection system designed to identify potential potholes and road irregularities through motion sensor data.
+
+The application uses a smartphone's accelerometer to detect unusual vehicle movement and GPS to associate detected events with geographical locations. These reports are sent to a FastAPI backend, where they are validated, stored and grouped into nearby hazard clusters.
+
+The goal is to support crowdsourced road condition monitoring and make road hazard information more accessible.
+
+## Key Features
+
+- **Sensor-Based Detection:** Uses smartphone accelerometer data to identify unusual road impacts.
+- **GPS-Based Location Tracking:** Associates detected hazards with geographical coordinates.
+- **Signal Processing:** Applies gravity compensation, smoothing and motion filtering to reduce false detections.
+- **Confidence-Based Scoring:** Evaluates reports and combines confidence from distinct reporting devices.
+- **Hazard Clustering:** Groups nearby reports to identify recurring road hazards.
+- **Duplicate Detection:** Prevents repeated reports from the same device and location from unnecessarily inflating hazard data.
+- **Offline Report Queue:** Stores reports locally and retries submission when connectivity returns.
+- **Manual Reporting:** Supports user-submitted hazard reports.
+- **Photo Reporting:** Supports photo uploads with metadata removal and administrator moderation.
+- **Interactive Map:** Displays reported hazards and supports map filtering and navigation.
+
+## System Architecture
+
+Drishti follows a mobile-client and backend-service architecture.
+
+<p align="center">
+  <img src="docs/images/architecture.png" alt="Drishti System Architecture" width="100%">
+</p>
+
+### Main Components
+
+| Component | Responsibility |
+|---|---|
+| Flutter Mobile App | User interface, sensor collection, GPS and hazard visualization |
+| Detection Engine | Processes accelerometer signals and identifies potential impacts |
+| Offline Queue | Stores pending reports and retries failed submissions |
+| FastAPI Backend | Handles report validation, processing and API requests |
+| SQLite Database | Stores reports, hazard clusters and application data |
+| Photo Management | Handles photo storage, metadata removal and moderation |
+
+## Detection Workflow
+
+The detection pipeline processes sensor readings before creating a road hazard report.
+
+<p align="center">
+  <img src="docs/images/detection-workflow.png" alt="Drishti Detection Workflow" width="100%">
+</p>
+
+### Detection Process
+
+1. Collect accelerometer readings from the smartphone.
+2. Estimate and compensate for gravitational acceleration.
+3. Apply signal smoothing and filtering.
+4. Evaluate the processed signal against adaptive detection thresholds.
+5. Reject candidates associated with conditions such as free fall, shaking or unsuitable motion.
+6. Validate GPS availability, freshness and accuracy.
+7. Generate a confidence-scored hazard report.
+8. Submit the report to the backend or retain it in the offline queue.
+9. Validate incoming reports and identify potential duplicates.
+10. Group nearby reports into hazard clusters.
+
+The detector uses a threshold based on estimated road noise, with additional checks to reduce false positives.
+
+**Note:** Detection thresholds have not yet been calibrated against a representative real-world road dataset.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Mobile Application | Flutter, Dart |
+| Sensor Integration | Accelerometer, GPS |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| API Communication | REST API, HTTP |
+| Testing | Flutter Test, Pytest |
+| CI/CD | GitHub Actions |
+| Version Control | Git, GitHub |
+
+## Project Structure
+
+```text
+Drishti/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── app/
+│   ├── lib/
+│   │   ├── detection/
+│   │   ├── api_service.dart
+│   │   ├── app_controller.dart
+│   │   ├── dashboard_view.dart
+│   │   ├── home_screen.dart
+│   │   ├── location_service.dart
+│   │   ├── map_view.dart
+│   │   ├── report_queue.dart
+│   │   └── sensor_service.dart
+│   ├── test/
+│   └── pubspec.yaml
+│
+├── backend/
+│   ├── tests/
+│   ├── main.py
+│   ├── routes.py
+│   ├── models.py
+│   ├── database.py
+│   ├── migrations.py
+│   └── requirements.txt
+│
+├── docs/
+│   └── images/
+│       ├── drishti-banner.png
+│       ├── architecture.png
+│       └── detection-workflow.png
+│
+├── AUDIT.md
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.12 or compatible Python version
+- Flutter SDK 3.41.9
+- Dart SDK compatible with the Flutter installation
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Diya610/Drishti.git
+cd Drishti
+```
+
+### 2. Set Up the Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create and activate a virtual environment.
+
+**Windows:**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+**Linux/macOS:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Start the backend:
+
+```bash
+uvicorn main:app --reload
+```
+
+The API will be available at:
+
+`http://127.0.0.1:8000`
+
+Interactive API documentation is available at `/docs` when enabled.
+
+### 3. Set Up the Flutter Application
+
+Open another terminal and navigate to the app directory:
+
+```bash
+cd app
+```
+
+Install Flutter dependencies:
+
+```bash
+flutter pub get
+```
+
+Run static analysis and tests:
+
+```bash
+flutter analyze
+flutter test
+```
+
+Run the application:
+
+```bash
+flutter run
+```
+
+For a physical Android device, configure the backend URL using the appropriate `API_BASE_URL` value:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://YOUR_LOCAL_IP:8000
+```
+
+The Android emulator uses `10.0.2.2:8000` by default to access the host machine.
+
+Google Maps API keys must also be configured for the relevant platform if map functionality is required.
+
+## API Endpoints
+
+The FastAPI backend exposes REST endpoints for reporting and managing road hazards.
+
+| Method | Endpoint | Description |
 |---|---|---|
-| `DRISHTI_DB` | `drishti.db` | SQLite file |
-| `DRISHTI_API_KEY` | unset (open) | Required `X-API-Key` for `POST /report` |
-| `DRISHTI_ADMIN_KEY` | unset (disabled) | `X-Admin-Key` for resolving/deleting hazards |
-| `DRISHTI_CORS_ORIGINS` | none | Comma-separated production web origins |
-| `DRISHTI_CORS_REGEX` | localhost any port | Set empty to disable |
-| `DRISHTI_ENV` | unset | `production`: requires strong keys, hides API docs, disables localhost CORS |
-| `DRISHTI_ALLOWED_HOSTS` | any | Comma-separated host names to answer to |
-| `DRISHTI_PHOTO_DIR` | `photos` | Where uploaded photos are stored (back up with the database) |
-| `DRISHTI_AUTO_APPROVE_PHOTOS` | off | `1` publishes photos without review (development only) |
-| `DRISHTI_PHOTOS_PER_DAY` | 20 | Per device |
-| `DRISHTI_WRITES_PER_MIN` / `DRISHTI_READS_PER_MIN` | 60 / 240 | Per IP, per process |
+| GET | `/health` | Backend health check |
+| POST | `/report` | Submit a hazard report |
+| GET | `/reports` | Retrieve recent reports |
+| GET | `/clusters` | Retrieve hazard clusters |
+| GET | `/clusters/{id}` | Retrieve cluster details |
+| PATCH | `/clusters/{id}` | Update a cluster |
+| DELETE | `/clusters/{id}` | Delete a cluster |
+| GET | `/stats` | Retrieve hazard statistics |
+| PUT | `/reports/{id}/photo` | Upload a report photo |
+| GET | `/photos/{id}` | Retrieve an approved photo |
+| GET | `/admin/photos` | Review pending photos |
 
-## App
+Administrative operations require the configured admin key.
 
-    cd app
-    flutter pub get
-    flutter analyze && flutter test
-    flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000 --dart-define=API_KEY=...
+## Testing and Continuous Integration
 
-`API_BASE_URL` defaults to `10.0.2.2:8000` (Android emulator) or `localhost:8000`.
-Plain http works only in Android debug/profile builds and on local iOS networks; use https in production.
+Drishti uses automated tests to validate its backend and mobile application.
 
-Google Maps keys (restrict them to your app in Google Cloud):
+**Backend**
+- Pytest-based API and core logic tests.
+- Database migration and photo handling tests.
 
-* Android: `MAPS_API_KEY` environment variable, or a line in `~/.gradle/gradle.properties`.
-* iOS: create `app/ios/Flutter/Secrets.xcconfig` containing `MAPS_API_KEY=...`.
-* Web: uncomment the script tag in `app/web/index.html`.
+**Flutter**
+- Unit and widget tests.
+- Detection and report queue tests.
+- Static analysis using `flutter analyze`.
 
-## API
+GitHub Actions automatically runs the backend and Flutter checks on pushes and pull requests. The workflow also attempts a debug Android APK build.
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/health` | |
-| POST | `/report` | Legacy `{lat,lon,ax,ay,az}` or processed `{lat,lon,peak,confidence,...}`; `source: manual` with `hazard_type`, `severity`, `note` |
-| GET | `/reports?limit=` | Newest first, no device ids or notes |
-| GET | `/clusters` | Filters: `min_lat,min_lon,max_lat,max_lon`, `severity`, `min_confidence`, `status`, `limit` |
-| GET | `/clusters/{id}` | Includes recent reports and notes |
-| PATCH / DELETE | `/clusters/{id}` | Admin only |
-| GET | `/stats` | |
-| PUT | `/reports/{id}/photo` | Raw `image/jpeg` up to 3 MB; `X-Device-Id` must match the report's device |
-| GET | `/photos/{id}` | Approved only, unless admin |
-| GET | `/admin/photos` | Admin: photos awaiting review |
-| PATCH / DELETE | `/photos/{id}` | Admin: `{"approved": true}` or remove |
+## Security and Privacy Considerations
 
-## Database migrations
+- Uploaded photographs have metadata removed before storage.
+- Photos remain hidden until approved by an administrator.
+- Device identifiers are stored as hashes.
+- Administrative endpoints require an admin key.
+- Production deployment requires proper user authentication, app integrity verification and HTTPS.
 
-Applied automatically at startup, or run `python migrations.py status|upgrade`. A database with data is
-first copied to `<db>.bak-vN`. To change the schema, append to `MIGRATIONS`; never edit a released entry.
-Migrations are forward only: to roll back, stop the server and restore the copy.
+The current API-key mechanism is not a replacement for user authentication because keys embedded in mobile applications can be extracted.
 
-## Reviewing photos
+## Limitations and Future Improvements
 
-Photos stay hidden until approved:
+The current implementation has several areas that require further development:
 
-    curl -H "X-Admin-Key: $KEY" $HOST/admin/photos
-    curl -H "X-Admin-Key: $KEY" $HOST/photos/ID -o check.jpg
-    curl -X PATCH -H "X-Admin-Key: $KEY" -H "Content-Type: application/json" -d '{"approved":true}' $HOST/photos/ID
+- Calibrate detection thresholds using real-world road sensor data.
+- Introduce secure user authentication and device attestation.
+- Add background detection support.
+- Implement automated retention and deletion policies.
+- Introduce face and vehicle number plate blurring for uploaded photographs.
+- Improve production monitoring and deployment infrastructure.
+- Validate sensor and GPS behaviour across different physical devices.
 
-The server removes JPEG metadata (including GPS) but does not blur faces or number plates.
+## License
 
-## Production authentication requirements
+This project is released under the MIT License.
 
-**The built-in keys are not user authentication.** The API key ships inside the app and can be extracted,
-and device ids are invented by the client, so one attacker can pose as many drivers.
-Before public release:
+---
 
-1. Sign users in with an identity provider (OIDC, Firebase Auth or similar). Verify short-lived tokens
-   on the server (signature, issuer, audience, expiry) and derive the reporter from the token.
-2. Verify app integrity (Play Integrity on Android, App Attest on iOS) on write requests.
-3. Replace the shared admin key with per-person admin accounts, MFA and an audit log.
-4. Rate limit per account at a gateway with shared storage; the built-in limiter is per process and IP.
-5. Terminate TLS at a reverse proxy that also caps request size and time; keep secrets in a secret manager.
-6. Publish a privacy notice and a retention and deletion policy for locations and photos.
-
-Changed from 1.x: `/report` may return `duplicate: true`; `/reports.magnitude` and
-`/clusters.avg_magnitude` are now gravity-free peaks; severity cut-offs are 5 and 9 m/s².
-
-## How detection works
-
-Low-pass gravity estimate, projection of the remainder onto gravity (any phone orientation),
-light smoothing, and a threshold of `max(4, 3.5 × road noise)` capped at 9 m/s². Candidates are
-rejected for low speed, free fall, shaking, mostly horizontal motion, phone tilt or a single spike.
-Automatic reports need a GPS fix under 4 s old with accuracy of 30 m or better.
-
-**Calibrate before relying on it.** Thresholds were chosen from synthetic signals, not road data.
-
-Clusters merge reports within 20 m. A device repeating the same spot within 10 minutes is ignored.
-Confidence is a noisy-OR over distinct devices.
-
-## Security and privacy
-
-* A key compiled into an app can be extracted; it deters casual abuse only. Device ids are
-  self-asserted, so confidence can be gamed. Use real user auth or attestation for public deployment.
-* Reports are precise location data. Device ids are stored hashed; coordinates are not logged by the
-  app (uvicorn access logs record paths and query strings, including bounding boxes).
-* Run behind an https reverse proxy. Behind a proxy all clients share one IP unless uvicorn runs with
-  `--proxy-headers --forwarded-allow-ips`.
-
-## Limits
-
-Foreground detection only; no iOS keep-awake; no retention job. The app loads hazards for the visible
-map area, newest 500. Photos are not offered on the web.
+<p align="center">
+  <b>Drishti — Making road hazard reporting smarter, one journey at a time.</b>
+</p>

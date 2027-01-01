@@ -293,10 +293,6 @@ The current implementation has several areas that require further development:
 - Improve production monitoring and deployment infrastructure.
 - Validate sensor and GPS behaviour across different physical devices.
 
-## License
-
-This project is released under the MIT License.
-
 ---
 
 <p align="center">

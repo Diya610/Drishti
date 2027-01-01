@@ -1,26 +1,46 @@
+```yaml
 name: ci
+
 on: [push, pull_request]
+
 permissions:
   contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: backend } }
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
+
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest tests
+
   app:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: app } }
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - uses: subosito/flutter-action@v2
-        with: { channel: stable }
+        with:
+          channel: stable
+
       - run: flutter pub get
-      # Infos (e.g. the material.dart deprecation) are reported but do not fail the build.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --debug
